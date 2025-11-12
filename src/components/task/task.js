@@ -1,25 +1,13 @@
-import { loadItems } from "../local/local.js";
-import { initModal } from "../modal/modal.js";
+import { saveItems } from "../local/local.js";
 import { El } from "../utils/el.js";
 
-export function newTask() {
-	const addBtn = document.getElementById("add-task-btn");
-	const { openModal, closeModal, resetForm } = initModal({
-		onSave() {
-			resetForm();
-			closeModal();
-		},
-	});
-	if (addBtn) addBtn.addEventListener("click", openModal);
-}
 
-export function showTask() {
-	const taskList = document.getElementById("task-list");
-	const tasks = loadItems();
-	console.log(tasks);
-	tasks.forEach((item) => {
-		taskList.append(
-			El({
+export function renderTasks(items) {
+	const table = document.getElementById("task-list");
+	if (!table) return;
+	while (table.rows.length > 1) table.deleteRow(1);
+	items.forEach((item, idx) => {
+		const tr = El({
 				element: "tr",
 				className: "text-center",
 				children: [
@@ -46,16 +34,14 @@ export function showTask() {
 					El({
 						element: "td",
 						className: "border border-[#e2e2e2] p-3",
-						children: [mood()],
+						children: [icon(idx)],
 					}),
 				],
-			})
-		);
+			});
+		if (tr && tr.nodeType === 1) table.appendChild(tr);
 	});
-	return;
-}
 
-function mood() {
+function icon(i) {
 	return El({
 		element: "div",
 		className: "flex gap-2 justify-center",
@@ -70,6 +56,16 @@ function mood() {
 						src: "./public/delete-svgrepo-com.svg",
 					}),
 				],
+				eventListener: [
+						{
+							event: "click",
+							callback: () => {
+								items.splice(i, 1);
+								saveItems(items);
+								renderTasks(items);
+							},
+						},
+					],
 			}),
 			El({
 				element: "button",
@@ -95,4 +91,5 @@ function mood() {
 			}),
 		],
 	});
+};
 }
