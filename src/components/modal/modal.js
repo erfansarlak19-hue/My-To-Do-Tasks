@@ -113,7 +113,6 @@ export function initModal({ onSave } = {}) {
 	function openModal() {
 		modal?.classList.remove("hidden");
 		document.body.style.overflow = "hidden";
-		nameInput?.focus();
 	}
 
 	function closeModal() {
